@@ -117,6 +117,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:3px solid #fff
 .ov p{color:var(--mu);margin-bottom:16px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 68px);transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10;white-space:nowrap}
 .toast.on{opacity:1}
+.ebar .lft{justify-self:start;display:flex}
+#ccv{display:block;touch-action:none}
+.cempty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;text-align:center;color:var(--mu);background:rgba(255,255,255,.78)}
+.cempty b{color:var(--ink);font-size:22px;font-weight:700;letter-spacing:-.01em}.cempty span{max-width:300px}
+.cbusy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(255,255,255,.86);text-align:center;padding:24px;z-index:2}
+.cbusy b{font-size:17px;font-weight:700}.cbusy small{color:var(--mu);font-size:13px;max-width:290px}
+.bar{width:220px;height:4px;background:var(--ln);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--rgb);transition:width .2s}
+.bring{position:absolute;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style></head><body>
 
@@ -143,7 +151,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:3px solid #fff
 
 <section id="edit" class="scr edit" hidden>
   <header class="ebar">
-    <button class="cl" type="button" data-act="close" aria-label="Back to Studio"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="lft"><button class="cl" type="button" data-act="close" aria-label="Back to Studio"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="cl" type="button" data-ca="open" aria-label="Add a person"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6"/><path d="M19 7v6M16 10h6"/></svg></button></div>
     <div class="etitle"><b id="etb">Original</b><small id="ets">LFX81 Photo Room</small></div>
     <button class="ypill" id="save" type="button">SAVE</button>
   </header>
@@ -159,6 +167,26 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:3px solid #fff
   </div>
 </section>
 
+<section id="comp" class="scr edit" hidden>
+  <header class="ebar">
+    <button class="cl" type="button" data-ca="cancel" aria-label="Cancel"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="etitle"><b>Add a person</b><small>Stays on your phone</small></div>
+    <button class="ypill" id="cdone" type="button" data-ca="done" disabled>DONE</button>
+  </header>
+  <div class="stage" id="cstage">
+    <canvas id="ccv" aria-label="Photo with the added person"></canvas>
+    <span id="bring" class="bring" hidden></span>
+    <button id="ccmp" class="cmp" type="button" aria-label="Hold to hide the person"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6z" fill="currentColor" stroke="none"/></svg></button>
+    <div class="cempty" id="cempty"><b>Who are you adding?</b><span>Pick a photo of the person. Similar light, angle and distance give the most real result.</span><button class="ypill" type="button" data-ca="pick">CHOOSE PHOTO</button></div>
+    <div class="cbusy" id="cbusy" hidden><b id="cbt"></b><div class="bar"><i id="cbar"></i></div><small id="cbs"></small></div>
+  </div>
+  <div class="dock">
+    <div class="ctx" id="cctx"></div>
+    <div class="tray" id="ctray"></div>
+    <nav class="etabs" id="ctabs" role="tablist"></nav>
+  </div>
+</section>
+<input id="pfile" type="file" accept="image/*" hidden>
 <input id="lib" type="file" accept="image/*" hidden>
 <input id="camf" type="file" accept="image/*" capture="environment" hidden>
 <div id="ov" class="ov" hidden><div><img id="ovi" alt="Edited photo"><p>Press and hold the photo, then choose Save to Photos.</p><button id="ovx" class="ypill" type="button">DONE</button></div></div>
@@ -368,7 +396,7 @@ function mark(){const m=$('mark');let x=0,y=0,on=false;if(SRC&&screen==='edit'){
 
 /* screens */
 function nav(){document.querySelectorAll('[data-nav]').forEach(n=>n.innerHTML=[['home','Home'],['studio','Studio'],['new','New']].map(([k,l])=>`<button type="button" data-go="${k}" aria-current="${screen===k}">${svg(k==='new'?'plus':k)}<span>${l}</span></button>`).join(''))}
-function go(s){screen=s;['home','studio','edit'].forEach(x=>$(x).hidden=x!==s);nav();if(s==='studio')studio();if(s==='home')hero();if(s==='edit'){requestAnimationFrame(()=>{layout();req()})}}
+function go(s){screen=s;['home','studio','edit','comp'].forEach(x=>$(x).hidden=x!==s);nav();if(s==='studio')studio();if(s==='home')hero();if(s==='edit'){requestAnimationFrame(()=>{layout();req()})}if(s==='comp'){requestAnimationFrame(()=>clayout())}}
 async function list(){if(!dbOK)return[];try{return (await DB.all()||[]).sort((a,b)=>b.t-a.t)}catch(e){dbOK=false;return[]}}
 async function hero(){const L=await list();const h=L.find(x=>x.thumb);$('hero').src=h?h.thumb:HERO;$('credit').textContent=h?'Your latest edit':'Photo: LFX81'}
 async function studio(){
@@ -482,6 +510,213 @@ $('save').onclick=async()=>{const b=$('save');b.disabled=true;toast('Developing 
     $('ovi').src=URL.createObjectURL(blob);$('ov').hidden=false;
   }finally{b.disabled=false}};
 $('ovx').onclick=()=>{$('ov').hidden=true;try{URL.revokeObjectURL($('ovi').src)}catch(e){}};
+
+
+/* ===== Add a person: cut out, place, blend. Everything runs on the phone. ===== */
+Object.assign(IC,{
+ person:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6"/><path d="M19 7v6M16 10h6"/>',
+ place:'<path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>',
+ edges:'<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7L18 4M15.7 15.7L6 4"/>',
+ colour:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
+ shadow:'<circle cx="12" cy="7" r="3"/><path d="M8 20h12"/><ellipse cx="12" cy="20" rx="6" ry="1.4" fill="currentColor" stroke="none" opacity=".5"/><path d="M12 10v6"/>',
+ flip:'<path d="M12 3v18"/><path d="M9 7L4 17h5z"/><path d="M15 7l5 10h-5z" fill="currentColor"/>',
+ erase:'<path d="M15 4l5 5-9 9H7l-3-3z"/><path d="M10 9l5 5M13 18h7"/>',
+ restore:'<circle cx="12" cy="12" r="7"/><path d="M12 8v8M8 12h8"/>',
+ swap:'<rect x="3" y="5" width="14" height="11" rx="1.5"/><path d="M7 20h14V9"/>'
+});
+const CTABS=[['place','Place'],['edges','Edges'],['colour','Colour'],['light','Light'],['shadow','Shadow']];
+const CTOOLS={
+ place:[['s','Size',5,150,'size'],['rot','Rotate',-45,45,'an'],['flip','Flip',0,0,'flip',1],['new','New photo',0,0,'swap',1]],
+ edges:[['edge','Edge',-50,50,'blur'],['erase','Erase',5,100,'erase'],['restore','Restore',5,100,'restore'],['bs','Brush size',5,100,'size']],
+ colour:[['mt','Auto match',0,100,'sa'],['br','Brightness',-100,100,'ex'],['ct','Contrast',-100,100,'co'],['wm','Warmth',-100,100,'te'],['sf','Softness',0,100,'blur'],['gn','Grain',0,100,'gr']],
+ light:[['la','Amount',0,100,'ex'],['lh','Colour',0,360,'pal'],['ld','Direction',0,360,'an']],
+ shadow:[['sa','Ground',0,100,'sh'],['ca','Cast',0,100,'sh'],['cd','Direction',-100,100,'an'],['cl','Length',5,100,'size'],['cs','Softness',0,100,'blur']]
+};
+const CDEF={s:55,x:50,y:70,rot:0,flip:false,edge:0,bs:35,mt:70,br:0,ct:0,wm:0,sf:0,gn:0,la:0,lh:330,ld:0,sa:45,ca:0,cd:30,cl:35,cs:50};
+const CREB=/^(edge|mt|br|ct|wm|gn|la|lh|ld)$/;
+let C={...CDEF},ctab='place',ctool={place:'s',edges:'edge',colour:'mt',light:'la',shadow:'sa'},CB=null,CBs=null,P=null,cname='photo',chide=false,craf=0,crb=0,cst=0,SEGON=null,SEGP=null;
+const ccv=$('ccv'),cx2=ccv.getContext('2d'),SHc=document.createElement('canvas');
+const brushing=()=>ctab==='edges'&&(ctool.edges==='erase'||ctool.edges==='restore');
+
+function cbusy(t,s,f){const b=$('cbusy');if(t==null){b.hidden=true;return}b.hidden=false;$('cbt').textContent=t;$('cbs').textContent=s||'';$('cbar').parentNode.hidden=f==null;if(f!=null)$('cbar').style.width=Math.round(f*100)+'%'}
+function openComp(){
+  if(!SRC){toast('Open a photo first');return}
+  clearTimeout(sv);store();cname=fname;
+  CB=fit(SRC,SW,SH,4096,12e6);CBs=fit(SRC,SW,SH,320,1e5);P=null;C={...CDEF};ctab='place';chide=false;
+  $('cempty').hidden=false;cbusy(null);$('cdone').disabled=true;go('comp');crender();
+}
+function clayout(){if(!CB||screen!=='comp')return;const s=$('cstage'),cs=getComputedStyle(s);
+  const aw=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const k=Math.min(aw/CB.width,ah/CB.height),w=Math.floor(CB.width*k),h=Math.floor(CB.height*k);ccv.style.width=w+'px';ccv.style.height=h+'px';
+  const d=Math.min(devicePixelRatio||1,2),q=Math.min(1,1400/Math.max(w*d,h*d));ccv.width=Math.round(w*d*q);ccv.height=Math.round(h*d*q);creq()}
+addEventListener('resize',clayout);
+function creq(){if(!craf)craf=requestAnimationFrame(()=>{craf=0;if(CB)composite(cx2,ccv.width,ccv.height,chide)})}
+
+/* ---------- picture maths ---------- */
+function composite(x,W,H,noP){
+  x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(CB,0,0,W,H);
+  if(!P||noP||!P.L2)return;
+  const ph=C.s/100*H,k=ph/P.h,pw2=P.w*k,cx=C.x/100*W,cy=C.y/100*H,a=C.rot*Math.PI/180,fl=C.flip?-1:1;
+  const fx=(P.fx-P.w/2)*k*fl,fy=(P.fy-P.h/2)*k,Fx=cx+fx*Math.cos(a)-fy*Math.sin(a),Fy=cy+fx*Math.sin(a)+fy*Math.cos(a);
+  if(C.sa>0||C.ca>0){
+    const ds=Math.max(1,(1+C.cs/100*14)*W/1500),sw=Math.ceil(W/ds),sh=Math.ceil(H/ds);
+    if(SHc.width!==sw||SHc.height!==sh){SHc.width=sw;SHc.height=sh}
+    const s=SHc.getContext('2d');s.setTransform(1,0,0,1,0,0);s.clearRect(0,0,sw,sh);s.setTransform(1/ds,0,0,1/ds,0,0);s.imageSmoothingEnabled=true;
+    if(C.ca>0){s.save();s.globalAlpha=C.ca/100*.7;s.translate(Fx,Fy);s.transform(1,0,-C.cd/100*1.5,C.cl/100,0,0);s.scale(fl,1);s.drawImage(P.SIL,-P.fx*k,-P.fy*k,pw2,ph);s.restore()}
+    if(C.sa>0){const ew=Math.max(6,P.fw*k*.6),eh=Math.max(3,ew*.18);s.save();s.translate(Fx,Fy);s.scale(1,eh/ew);
+      const g=s.createRadialGradient(0,0,0,0,0,ew);g.addColorStop(0,`rgba(0,0,0,${C.sa/100*.8})`);g.addColorStop(.55,`rgba(0,0,0,${C.sa/100*.35})`);g.addColorStop(1,'rgba(0,0,0,0)');
+      s.fillStyle=g;s.fillRect(-ew,-ew,ew*2,ew*2);s.restore()}
+    x.drawImage(SHc,0,0,sw,sh,0,0,W,H);
+  }
+  x.save();x.translate(cx,cy);x.rotate(a);x.scale(fl,1);x.drawImage(P.L2,-pw2/2,-ph/2,pw2,ph);x.restore();
+}
+function ycc(d,i){const r=d[i],g=d[i+1],b=d[i+2],y=.299*r+.587*g+.114*b;return [y,b-y,r-y]}
+function stats(d,n,pick){let m=[0,0,0],q=0,c=0;for(let i=0;i<n;i++){if(!pick(i))continue;const v=ycc(d,i*4);m[0]+=v[0];m[1]+=v[1];m[2]+=v[2];q+=v[0]*v[0];c++}
+  if(!c)return null;m=m.map(v=>v/c);return {y:m[0],cb:m[1],cr:m[2],sy:Math.sqrt(Math.max(1,q/c-m[0]*m[0]))}}
+function bgStats(){
+  if(!P)return;const w=CBs.width,h=CBs.height,d=CBs.getContext('2d').getImageData(0,0,w,h).data;
+  const rh=C.s/100*1.15,rw=rh*(P.w/P.h)*(h/w)*1.3+.08,x0=(C.x/100-rw/2)*w,x1=(C.x/100+rw/2)*w,y0=(C.y/100-rh/2)*h,y1=(C.y/100+rh/2)*h;
+  P.bg=stats(d,w*h,i=>{const x=i%w,y=(i/w)|0;return x>=x0&&x<=x1&&y>=y0&&y<=y1})||stats(d,w*h,()=>true);
+}
+function edgeLut(){const L=new Uint8ClampedArray(256),e=C.edge;let lo=0,hi=255;if(e>0)lo=e*4;else if(e<0)hi=255+e*4;
+  for(let a=0;a<256;a++)L[a]=a<=lo?0:a>=hi?255:Math.round((a-lo)/(hi-lo)*255);L[0]=0;return L}
+function buildLayer(r){
+  if(!P||!P.bg)return;const {w,h,rgb,A}=P,ps=P.ps,bs=P.bg;r=r||{x0:0,y0:0,x1:w,y1:h};
+  const rw=r.x1-r.x0,rh=r.y1-r.y0;if(rw<=0||rh<=0)return;
+  const id=P.lc.createImageData(rw,rh),o=id.data,L=edgeLut(),k=C.mt/100;
+  const yr=Math.min(1.4,Math.max(.7,bs.sy/ps.sy)),dCb=(bs.cb-ps.cb)*.85*k,dCr=(bs.cr-ps.cr)*.85*k,yT=ps.y+(bs.y-ps.y)*.75;
+  const br=C.br*.6,ct=1+C.ct/100*.6,wr=C.wm*.15,wb=-C.wm*.2,gn=C.gn*.9;
+  const la=C.la/100,lc=hue(C.lh),t=C.ld*Math.PI/180,sx=-Math.cos(t)*(C.flip?-1:1),sy=-Math.sin(t),hw=w/2,hh=h/2;
+  for(let y=r.y0;y<r.y1;y++)for(let x=r.x0;x<r.x1;x++){
+    const i=y*w+x,j=((y-r.y0)*rw+(x-r.x0))*4,a=L[A[i]];if(!a){o[j+3]=0;continue}
+    const s=i*4,R=rgb[s],G=rgb[s+1],B=rgb[s+2];let Y=.299*R+.587*G+.114*B,cb=B-Y,cr=R-Y;
+    Y+=k*(yT+(Y-ps.y)*yr-Y);cb+=dCb+wb;cr+=dCr+wr;
+    Y=128+(Y-128)*ct+br;if(gn)Y+=(Math.random()-.5)*gn;
+    let r2=Y+cr,b2=Y+cb,g2=(Y-.299*r2-.114*b2)/.587;
+    if(la){let f=.5+.6*(((x-hw)/hw)*sx+((y-hh)/hh)*sy);f=f<0?0:f>1?1:f;const wgt=la*f*f*(.35+.65*Math.min(1,Math.max(0,Y/255)))*.75;
+      r2=255-(255-r2)*(1-lc[0]*wgt);g2=255-(255-g2)*(1-lc[1]*wgt);b2=255-(255-b2)*(1-lc[2]*wgt)}
+    o[j]=r2;o[j+1]=g2;o[j+2]=b2;o[j+3]=a}
+  P.lc.putImageData(id,r.x0,r.y0);finishLayer();
+}
+function finishLayer(){
+  const {w,h}=P;let L2=P.L1;
+  if(C.sf>0){const ds=1+C.sf/100*5,t=P.T||(P.T=document.createElement('canvas'));t.width=Math.max(1,Math.round(w/ds));t.height=Math.max(1,Math.round(h/ds));
+    const tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(P.L1,0,0,t.width,t.height);
+    L2=P.B||(P.B=document.createElement('canvas'));L2.width=w;L2.height=h;const bc=L2.getContext('2d');bc.imageSmoothingQuality='high';bc.drawImage(t,0,0,w,h)}
+  P.L2=L2;const S=P.SIL;const sc=S.getContext('2d');sc.globalCompositeOperation='source-over';sc.clearRect(0,0,w,h);sc.drawImage(L2,0,0);sc.globalCompositeOperation='source-in';sc.fillStyle='#000';sc.fillRect(0,0,w,h);sc.globalCompositeOperation='source-over';
+  creq();
+}
+function rebuildSoon(restat){if(restat)cst=1;if(!crb)crb=requestAnimationFrame(()=>{crb=0;if(cst){cst=0;bgStats()}buildLayer()})}
+
+/* ---------- cutting out ---------- */
+function loadSeg(){
+  if(window.__lfxSegment)return Promise.resolve(window.__lfxSegment);
+  if(SEGP)return SEGP;
+  SEGP=(async()=>{
+    const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');T.env.allowLocalModels=false;
+    const files={},cb=p=>{if(p&&p.status==='progress'&&p.total){files[p.file]=[p.loaded,p.total];let a=0,b=0;for(const f in files){a+=files[f][0];b+=files[f][1]}if(SEGON)SEGON(a,b)}};
+    const make=id=>T.pipeline('background-removal',id,{progress_callback:cb});
+    let pipe,alt=false;try{pipe=await make('briaai/RMBG-1.4')}catch(e){console.warn(e);pipe=await make('Xenova/modnet');alt=true}
+    return async cv=>{try{return await pipe(T.RawImage.fromCanvas(cv))}catch(e){if(alt)throw e;console.warn(e);alt=true;pipe=await make('Xenova/modnet');return await pipe(T.RawImage.fromCanvas(cv))}};
+  })();
+  SEGP.catch(()=>{SEGP=null});return SEGP;
+}
+async function pickPerson(f){
+  const prev=P?{s:C.s,x:C.x,y:C.y,rot:C.rot,flip:C.flip}:null;
+  let img;try{img=await loadImg(f)}catch(e){toast('That file could not be opened');return}
+  const src=fit(img,img.naturalWidth,img.naturalHeight,2048,3e6);
+  cbusy('Getting the cutout tool ready','The first time, it downloads once (about 45 MB). After that it works offline.',0);
+  SEGON=(a,b)=>cbusy('Getting the cutout tool ready',`Downloading once: ${Math.round(a/1048576)} of ${Math.round(b/1048576)} MB. Your photo stays on your phone.`,b?a/b:0);
+  let seg;try{seg=await loadSeg()}catch(e){console.warn(e);cbusy(null);toast('Could not load the cutout tool. Check your connection');return}
+  SEGON=null;cbusy('Cutting out the person…','This takes a few seconds.',null);await new Promise(r=>setTimeout(r,60));
+  let out;try{out=await seg(src)}catch(e){console.warn(e);cbusy(null);toast('The cutout failed on this photo');return}
+  const w0=src.width,h0=src.height,n=w0*h0,ch=out.channels||4,A0=new Uint8ClampedArray(n);
+  const sm=(out.width!==w0||out.height!==h0);
+  for(let i=0;i<n;i++){let j=i;if(sm){const x=i%w0,y=(i/w0)|0;j=Math.min(out.height-1,(y*out.height/h0)|0)*out.width+Math.min(out.width-1,(x*out.width/w0)|0)}A0[i]=ch===4?out.data[j*4+3]:out.data[j*ch]}
+  let x0=w0,y0=h0,x1=-1,y1=-1,cnt=0;for(let y=0;y<h0;y++)for(let x=0;x<w0;x++)if(A0[y*w0+x]>25){cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  cbusy(null);
+  if(cnt<n*.01){toast('No person found in that photo');return}
+  const pad=Math.round(Math.max(x1-x0,y1-y0)*.03);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w0-1,x1+pad);y1=Math.min(h0-1,y1+pad);
+  const w=x1-x0+1,h=y1-y0+1,rgb=src.getContext('2d').getImageData(x0,y0,w,h).data,A=new Uint8ClampedArray(w*h),B0=new Uint8ClampedArray(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)A[y*w+x]=B0[y*w+x]=A0[(y+y0)*w0+x+x0];
+  const ps=stats(rgb,w*h,i=>A[i]>160)||stats(rgb,w*h,()=>true);
+  let fy=h-1;for(let y=h-1;y>0;y--){let any=false;for(let x=0;x<w;x++)if(A[y*w+x]>128){any=true;break}if(any){fy=y;break}}
+  let sx=0,sc=0,mn=w,mx=0;for(let y=Math.max(0,fy-Math.round(h*.04));y<=fy;y++)for(let x=0;x<w;x++)if(A[y*w+x]>128){sx+=x;sc++;if(x<mn)mn=x;if(x>mx)mx=x}
+  const L1=document.createElement('canvas'),SIL=document.createElement('canvas');L1.width=SIL.width=w;L1.height=SIL.height=h;
+  P={w,h,rgb,A,A0:B0,ps,fx:sc?sx/sc:w/2,fy:fy+1,fw:sc?Math.max(w*.15,mx-mn):w*.5,L1,lc:L1.getContext('2d'),SIL,L2:null};
+  C=prev?{...C,...prev}:{...CDEF,y:100-CDEF.s/2-3};
+  $('cempty').hidden=true;$('cdone').disabled=false;ctab='place';bgStats();buildLayer();crender();
+  toast('Drag to move, pinch to resize');
+}
+
+/* ---------- composer UI ---------- */
+function cslider(k,label,mn,mx){const v=C[k],hu=k==='lh',bi=mn<0;
+  return `<div class="sld"><span class="lab">${label}</span><input type="range" class="crng ${hu?'hue':bi?'bi':''}" data-ck="${k}" min="${mn}" max="${mx}" step="1" value="${v}" aria-label="${label}"><button class="val${v!==CDEF[k]?' on':''}" data-cz="${k}" type="button" title="Tap to reset">${hu?'':v}</button></div>`}
+function crender(){
+  $('ctabs').innerHTML=CTABS.map(([k,l])=>`<button type="button" role="tab" data-ct="${k}" aria-selected="${ctab===k}">${svg(k)}<span>${l}</span></button>`).join('');
+  const T=CTOOLS[ctab];
+  $('ctray').innerHTML=P?T.map(([k,l,,,ic,act])=>{const set=!act&&k!=='erase'&&k!=='restore'&&C[k]!==CDEF[k];return `<button type="button" class="tool${set?' set':''}" data-cto="${k}" aria-pressed="${!act&&ctool[ctab]===k}"><span class="ic">${svg(ic)}</span><span>${l}</span></button>`}).join(''):'';
+  let t=T.find(x=>x[0]===ctool[ctab]);const c=$('cctx');
+  if(!P){c.innerHTML='<p class="hint">Choose a photo of the person to add.</p>';return}
+  if(t[0]==='erase'||t[0]==='restore')c.innerHTML=cslider('bs','Brush',5,100);
+  else c.innerHTML=cslider(t[0],t[1],t[2],t[3]);
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('crng'))return;const k=t.dataset.ck,v=+t.value;C[k]=v;
+  const val=t.parentNode.querySelector('.val');if(k!=='lh')val.textContent=v;val.classList.toggle('on',v!==CDEF[k]);const b=document.querySelector(`[data-cto="${k}"]`);if(b)b.classList.toggle('set',v!==CDEF[k]);
+  if(CREB.test(k))rebuildSoon();else if(k==='sf'){if(P)finishLayer()}else if(k==='s'){rebuildSoon(true)}else creq()});
+document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
+  if(x=g('[data-ca]')){const a=x.dataset.ca;
+    if(a==='open'){openComp();return}
+    if(a==='pick'){$('pfile').click();return}
+    if(a==='cancel'){P=null;CB=null;go('edit');return}
+    if(a==='done'){cdone();return}return}
+  if(x=g('[data-ct]')){ctab=x.dataset.ct;crender();if(brushing())toast('Paint on the person');return}
+  if(x=g('[data-cz]')){const k=x.dataset.cz;C[k]=CDEF[k];crender();if(CREB.test(k))rebuildSoon();else if(k==='sf'){if(P)finishLayer()}else rebuildSoon(k==='s');return}
+  if(x=g('[data-cto]')){const k=x.dataset.cto;
+    if(k==='flip'){C.flip=!C.flip;rebuildSoon();return}
+    if(k==='new'){$('pfile').click();return}
+    ctool[ctab]=k;crender();if(k==='erase')toast('Paint to hide parts of the cutout');if(k==='restore')toast('Paint to bring back missing parts');return}
+});
+$('pfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)pickPerson(f)});
+const cc=$('ccmp');
+cc.addEventListener('pointerdown',e=>{e.preventDefault();chide=true;cc.classList.add('on');creq()});
+['pointerup','pointerleave','pointercancel'].forEach(n=>cc.addEventListener(n,()=>{if(!chide)return;chide=false;cc.classList.remove('on');creq()}));
+cc.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- touch: move, pinch, rotate, paint ---------- */
+const PTS=new Map();let G0=null,moved=false,lastPaint=null;
+function snap(){const p=[...PTS.values()];G0={x:C.x,y:C.y,s:C.s,rot:C.rot,p:p.map(q=>({...q}))}}
+function toLayer(cx,cy){const r=ccv.getBoundingClientRect(),W=r.width,H=r.height,ph=C.s/100*H,k=ph/P.h,a=-C.rot*Math.PI/180;
+  let px=cx-r.left-C.x/100*W,py=cy-r.top-C.y/100*H;const lx=px*Math.cos(a)-py*Math.sin(a),ly=px*Math.sin(a)+py*Math.cos(a);
+  return {x:(C.flip?-lx:lx)/k+P.w/2,y:ly/k+P.h/2,k}}
+function dab(p,er){const rc=8+C.bs*.7,rl=rc/p.k,{w,h,A}=P,x0=Math.max(0,Math.floor(p.x-rl)),x1=Math.min(w,Math.ceil(p.x+rl)),y0=Math.max(0,Math.floor(p.y-rl)),y1=Math.min(h,Math.ceil(p.y+rl));
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const d=Math.hypot(x-p.x,y-p.y)/rl;if(d>=1)continue;const wt=Math.min(1,(1-d)*1.6)*.7,i=y*w+x;A[i]=er?A[i]*(1-wt):A[i]+(255-A[i])*wt}
+  return {x0,y0,x1,y1}}
+function paint(e){const p=toLayer(e.clientX,e.clientY),er=ctool.edges==='erase';let pts=[p];
+  if(lastPaint){const d=Math.hypot(p.x-lastPaint.x,p.y-lastPaint.y),st2=Math.max(1,(8+C.bs*.7)/p.k/3),n=Math.min(60,Math.floor(d/st2));pts=[];for(let i=1;i<=n;i++)pts.push({x:lastPaint.x+(p.x-lastPaint.x)*i/n,y:lastPaint.y+(p.y-lastPaint.y)*i/n,k:p.k});pts.push(p)}
+  let R=null;pts.forEach(q=>{const r=dab(q,er);R=R?{x0:Math.min(R.x0,r.x0),y0:Math.min(R.y0,r.y0),x1:Math.max(R.x1,r.x1),y1:Math.max(R.y1,r.y1)}:r});
+  lastPaint=p;if(R)buildLayer(R);
+  const rg=$('bring'),s=$('cstage').getBoundingClientRect(),rc=8+C.bs*.7;rg.hidden=false;rg.style.width=rg.style.height=rc*2+'px';rg.style.left=(e.clientX-s.left-rc)+'px';rg.style.top=(e.clientY-s.top-rc)+'px'}
+ccv.addEventListener('pointerdown',e=>{if(!P)return;try{ccv.setPointerCapture(e.pointerId)}catch(x){}PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+  if(brushing()&&PTS.size===1){lastPaint=null;paint(e);return}snap()});
+ccv.addEventListener('pointermove',e=>{if(!P||!PTS.has(e.pointerId))return;PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(brushing()&&PTS.size===1){paint(e);return}if(!G0)return;
+  const r=ccv.getBoundingClientRect(),p=[...PTS.values()];moved=true;
+  if(p.length===1&&G0.p.length===1){C.x=G0.x+(p[0].x-G0.p[0].x)/r.width*100;C.y=G0.y+(p[0].y-G0.p[0].y)/r.height*100}
+  else if(p.length>=2&&G0.p.length>=2){const m=(q)=>({x:(q[0].x+q[1].x)/2,y:(q[0].y+q[1].y)/2}),d=q=>Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y),an=q=>Math.atan2(q[1].y-q[0].y,q[1].x-q[0].x);
+    const m0=m(G0.p),m1=m(p);C.x=G0.x+(m1.x-m0.x)/r.width*100;C.y=G0.y+(m1.y-m0.y)/r.height*100;C.s=Math.min(150,Math.max(5,G0.s*d(p)/Math.max(1,d(G0.p))));
+    let dr=(an(p)-an(G0.p))*180/Math.PI;if(dr>180)dr-=360;if(dr<-180)dr+=360;C.rot=Math.max(-45,Math.min(45,G0.rot+dr))}
+  C.x=Math.max(-20,Math.min(120,C.x));C.y=Math.max(-20,Math.min(120,C.y));creq()});
+['pointerup','pointercancel'].forEach(n=>ccv.addEventListener(n,e=>{PTS.delete(e.pointerId);$('bring').hidden=true;lastPaint=null;
+  if(PTS.size)snap();else{G0=null;if(moved){C.s=Math.round(C.s*10)/10;C.rot=Math.round(C.rot);rebuildSoon(true);crender()}}}));
+
+async function cdone(){
+  if(!P)return;const b=$('cdone');b.disabled=true;cbusy('Developing full size…','',null);await new Promise(r=>setTimeout(r,40));
+  try{const c=document.createElement('canvas');c.width=CB.width;c.height=CB.height;composite(c.getContext('2d'),c.width,c.height,false);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));if(!blob)throw 0;
+    const f=new File([blob],cname+'-with-person.jpg',{type:'image/jpeg'});cbusy(null);P=null;CB=null;await openNew(f);toast('Added. Now pick a look to blend it all in');
+  }catch(e){console.warn(e);cbusy(null);toast('Could not render the photo')}finally{b.disabled=false}
+}
 
 if(!M)toast('WebGL is off in this browser');
 go('home');
